@@ -437,8 +437,9 @@ export function LandingPage() {
                     </h1>
 
                     <p className="text-sm leading-relaxed text-[#625957] lg:text-[17px]">
-                      Unified queue routing, complete customer call history, timestamped notes, and
-                      real-time operational analytics—built for teams that refuse hold-music chaos.
+                      CallFlow helps your support team route incoming calls and see how your queues
+                      are doing in real time. Agents can pull up a customer’s call history and leave
+                      timestamped notes for the next conversation.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3 pt-1">
