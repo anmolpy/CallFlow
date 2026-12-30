@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   ArrowUpRight,
   CheckCircle2,
   Clock,
@@ -9,7 +8,7 @@ import {
   PhoneMissed,
   RefreshCw,
 } from 'lucide-react';
-import { ApiClientError, analyticsApi } from '../api';
+import { ApiClientError, analyticsApi, callsApi } from '../api';
 import {
   Badge,
   Button,
@@ -20,10 +19,11 @@ import {
   PageHeader,
 } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import type { AgentPerformance, AnalyticsOverview, StatusCount } from '../types/api';
+import type { AgentPerformance, AnalyticsOverview, CallSummary, StatusCount } from '../types/api';
 import {
   AGENT_AVAILABILITY_META,
   CALL_STATUS_META,
+  formatDateTime,
   formatDuration,
   formatPercent,
 } from '../utils/format';
@@ -32,6 +32,7 @@ interface DashboardState {
   overview: AnalyticsOverview | null;
   callsByStatus: StatusCount[];
   agentPerformance: AgentPerformance[];
+  activeQueue: CallSummary[];
 }
 
 export function DashboardPage() {
@@ -40,6 +41,7 @@ export function DashboardPage() {
     overview: null,
     callsByStatus: [],
     agentPerformance: [],
+    activeQueue: [],
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -54,12 +56,21 @@ export function DashboardPage() {
     setError(null);
 
     try {
-      const [overview, callsByStatus, agentPerformance] = await Promise.all([
-        analyticsApi.getOverview(),
-        analyticsApi.getCallsByStatus(),
-        analyticsApi.getAgentPerformance(),
-      ]);
-      setData({ overview, callsByStatus, agentPerformance });
+      const [overview, callsByStatus, agentPerformance, queuedRes, inProgressRes] =
+        await Promise.all([
+          analyticsApi.getOverview(),
+          analyticsApi.getCallsByStatus(),
+          analyticsApi.getAgentPerformance(),
+          callsApi.list({ status: 'QUEUED', page: 0, size: 5, sort: 'createdAt,desc' }).catch(() => null),
+          callsApi.list({ status: 'IN_PROGRESS', page: 0, size: 5, sort: 'createdAt,desc' }).catch(() => null),
+        ]);
+
+      const activeQueue = [
+        ...(queuedRes?.content ?? []),
+        ...(inProgressRes?.content ?? []),
+      ].slice(0, 6);
+
+      setData({ overview, callsByStatus, agentPerformance, activeQueue });
     } catch (err) {
       if (err instanceof ApiClientError || err instanceof Error) {
         setError(err.message);
@@ -200,6 +211,100 @@ export function DashboardPage() {
           <div className="grid gap-6 lg:grid-cols-5">
             <Card
               className="lg:col-span-3"
+              title="Active Queue"
+              subtitle="Open queued and in-progress calls requiring attention"
+              action={
+                <Link
+                  to="/calls"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline"
+                >
+                  <span>View all</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              }
+            >
+              {data.activeQueue.length === 0 ? (
+                <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="text-sm font-medium text-slate-900">
+                      {activeQueueCount > 0
+                        ? `${activeQueueCount.toLocaleString()} active call${activeQueueCount === 1 ? '' : 's'} (${overview.queuedCalls.toLocaleString()} queued, ${overview.inProgressCalls.toLocaleString()} in progress)`
+                        : 'No active calls in the queue'}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Open the queue view to filter calls, assign agents, or log a new call.
+                    </p>
+                  </div>
+                  <Link
+                    to="/calls"
+                    className="shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Manage queue
+                  </Link>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead>
+                      <tr className="text-xs font-medium text-slate-500">
+                        <th className="py-2.5 pr-4">Call</th>
+                        <th className="px-3 py-2.5">Customer</th>
+                        <th className="px-3 py-2.5">Agent</th>
+                        <th className="px-3 py-2.5">Status</th>
+                        <th className="py-2.5 pl-3 text-right">Created</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data.activeQueue.map((call) => {
+                        const meta = CALL_STATUS_META[call.status];
+                        return (
+                          <tr key={call.id} className="hover:bg-slate-50">
+                            <td className="py-3 pr-4">
+                              <Link
+                                to={`/calls/${call.id}`}
+                                className="font-mono text-xs font-semibold text-brand-700 hover:underline"
+                              >
+                                #{call.id}
+                              </Link>
+                            </td>
+                            <td className="px-3 py-3">
+                              <Link
+                                to={`/customers/${call.customerId}`}
+                                className="font-medium text-slate-900 hover:underline"
+                              >
+                                {call.customerName}
+                              </Link>
+                            </td>
+                            <td className="px-3 py-3 text-xs text-slate-600">
+                              {call.agentName ?? 'Unassigned'}
+                            </td>
+                            <td className="px-3 py-3">
+                              <Badge tone={meta.tone}>{meta.label}</Badge>
+                            </td>
+                            <td className="py-3 pl-3 text-right text-xs text-slate-500">
+                              {formatDateTime(call.createdAt)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-3 text-xs font-medium">
+                <Link className="text-brand-600 hover:underline" to="/customers">
+                  Browse customers
+                </Link>
+                <span className="text-slate-300">•</span>
+                <Link className="text-brand-600 hover:underline" to="/agents">
+                  Manage agents
+                </Link>
+              </div>
+            </Card>
+
+            <Card
+              className="lg:col-span-2"
               title="Calls by Status"
               subtitle="Distribution across lifecycle states"
             >
@@ -222,11 +327,11 @@ export function DashboardPage() {
                           <div className="flex items-center gap-2">
                             <Badge tone={meta.tone}>{meta.label}</Badge>
                           </div>
-                          <span className="font-medium text-slate-700">
+                          <span className="font-medium tabular-nums text-slate-700">
                             {item.count.toLocaleString()} ({widthPercent}%)
                           </span>
                         </div>
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
                             className={`h-full rounded-full transition-all ${meta.barClass}`}
                             style={{ width: `${Math.min(100, Math.max(0, widthPercent))}%` }}
@@ -237,56 +342,6 @@ export function DashboardPage() {
                   })}
                 </div>
               )}
-            </Card>
-
-            <Card
-              className="lg:col-span-2"
-              title="Queue Snapshot"
-              subtitle="Current live workload"
-              action={<Activity className="h-5 w-5 text-brand-600" />}
-            >
-              <dl className="divide-y divide-slate-100 text-sm">
-                <div className="flex items-center justify-between py-3">
-                  <dt className="text-slate-600">Queued</dt>
-                  <dd className="font-semibold text-slate-900">
-                    {overview.queuedCalls.toLocaleString()}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <dt className="text-slate-600">In Progress</dt>
-                  <dd className="font-semibold text-slate-900">
-                    {overview.inProgressCalls.toLocaleString()}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <dt className="text-slate-600">Completed</dt>
-                  <dd className="font-semibold text-slate-900">
-                    {overview.completedCalls.toLocaleString()}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <dt className="text-slate-600">Missed</dt>
-                  <dd className="font-semibold text-slate-900">
-                    {overview.missedCalls.toLocaleString()}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <dt className="text-slate-600">Cancelled</dt>
-                  <dd className="font-semibold text-slate-900">
-                    {overview.cancelledCalls.toLocaleString()}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-4 text-xs font-medium">
-                <Link className="text-brand-600 hover:underline" to="/customers">
-                  Browse customers
-                </Link>
-                <span className="text-slate-300">•</span>
-                <Link className="text-brand-600 hover:underline" to="/agents">
-                  Manage agents
-                </Link>
-              </div>
             </Card>
           </div>
 

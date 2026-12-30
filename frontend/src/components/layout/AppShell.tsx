@@ -85,10 +85,18 @@ export function AppShell() {
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
           )}
-          <Button variant="secondary" className="w-full" onClick={handleSignOut}>
-            <LogOut className="h-4 w-4" />
-            Sign out
-          </Button>
+          <div className="space-y-2">
+            <Button variant="secondary" className="w-full" onClick={handleSignOut}>
+              <LogOut className="h-4 w-4" />
+              {isDemoMode ? 'Exit demo' : 'Sign out'}
+            </Button>
+            <NavLink
+              to="/"
+              className="block rounded-md px-3 py-1.5 text-center text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+            >
+              ← Back to overview
+            </NavLink>
+          </div>
         </div>
       </aside>
 
@@ -135,19 +143,21 @@ export function AppShell() {
           {isDemoMode && (
             <div
               role="status"
-              className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-2.5 text-xs text-brand-900 sm:text-sm"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-slate-800"
             >
-              <div className="flex items-center gap-2">
-                <Badge tone="info">DEMO SANDBOX</Badge>
-                <span>
-                  Running with in-memory sample data—create calls, update statuses, and add notes
-                  for this session.
-                </span>
+              <div className="space-y-0.5">
+                <p className="font-semibold text-slate-900">
+                  Interactive Demo Sandbox (simulated in-memory data)
+                </p>
+                <p className="text-xs text-slate-600">
+                  No backend required. Create calls, assign agents, update statuses, and add notes;
+                  changes stay in this browser session and reset when you exit.
+                </p>
               </div>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="font-semibold text-brand-700 underline-offset-2 hover:underline"
+                className="shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
                 Exit Demo
               </button>

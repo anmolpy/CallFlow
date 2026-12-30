@@ -227,7 +227,7 @@ export function LoginPage() {
               }}
             >
               <Play className="h-3.5 w-3.5 fill-current text-brand-600" />
-              Try Demo Console
+              Try interactive demo
             </Button>
           </div>
         </Card>

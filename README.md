@@ -125,7 +125,7 @@ Runs `67` Surefire unit/slice/integration tests, `1` Testcontainers PostgreSQL I
 ### Frontend (`frontend/`)
 ```powershell
 cd F:\CallFlow\frontend
-npm test          # Vitest + Testing Library suite (17 tests across 7 files)
+npm test          # Vitest + Testing Library suite (21 tests across 9 files)
 npm run typecheck # TypeScript check (tsc -b --noEmit)
 npm run build     # Production Vite bundle
 ```

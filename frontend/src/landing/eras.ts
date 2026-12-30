@@ -115,6 +115,3 @@ export function preloadAllModels(): void {
     useGLTF.preload(TELEPHONE_ERAS[i].modelUrl);
   }
 }
-
-// Preload all 5 models immediately so the GPU-warm preloader resolves fast.
-preloadAllModels();

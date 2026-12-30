@@ -15,7 +15,7 @@ import { NormalizedModel } from './NormalizedModel';
 interface PhoneStageCanvasProps {
   scrollProgressRef: React.MutableRefObject<number>;
   targetEraIndex: number;
-  jumpVersion: number;
+  visible: boolean;
   reducedMotion: boolean;
   onWarmupProgress?: (loaded: number, total: number) => void;
   onStageReady?: () => void;
@@ -67,7 +67,6 @@ interface SpinState {
 interface StageRigProps {
   scrollProgressRef: React.MutableRefObject<number>;
   targetEraIndex: number;
-  jumpVersion: number;
   reducedMotion: boolean;
   onWarmupProgress?: (loaded: number, total: number) => void;
   onStageReady?: () => void;
@@ -77,7 +76,6 @@ interface StageRigProps {
 function StageRig({
   scrollProgressRef,
   targetEraIndex,
-  jumpVersion,
   reducedMotion,
   onWarmupProgress,
   onStageReady,
@@ -136,11 +134,6 @@ function StageRig({
   }, []);
 
   useEffect(() => {
-    if (jumpVersion === 0) return;
-    smoothProgressRef.current = scrollProgressRef.current;
-  }, [jumpVersion, scrollProgressRef]);
-
-  useEffect(() => {
     latestTargetEraRef.current = targetEraIndex;
 
     if (targetEraIndex === displayedEraRef.current && !spinRef.current.active) {
@@ -191,7 +184,7 @@ function StageRig({
           group.visible = idx === warmEra;
         }
         // Trigger full-res EffectComposer on Eras 5..2, and crisp idle MSAA on Era 1
-        blurStrengthRef.current = warmEra === 0 ? 0 : 0.01;
+        blurStrengthRef.current = reducedMotion ? 0 : warmEra === 0 ? 0 : 0.01;
         // Force Era 5 CallFlow CanvasTexture upload on step 0
         heroBlendRef.current = warmEra === 4 ? 0.9 : 0;
         prewarmStepRef.current = step + 1;
@@ -223,7 +216,7 @@ function StageRig({
     if (Math.abs(smoothProgressRef.current - rawProgress) < 0.0008) {
       smoothProgressRef.current = rawProgress;
     }
-    const p = smoothProgressRef.current;
+    const p = reducedMotion ? rawProgress : smoothProgressRef.current;
 
     const derivedTarget = getTargetEraIndex(rawProgress);
     if (derivedTarget !== latestTargetEraRef.current) {
@@ -243,7 +236,7 @@ function StageRig({
       dt,
     );
 
-    // Hero transition blend [0.80 -> 0.94]
+    // Turn the smartphone toward the viewer to reveal its CallFlow screen.
     const rawHero = THREE.MathUtils.clamp((p - HERO_TRANSITION_START) / 0.14, 0, 1);
     const heroBlend =
       displayedEraRef.current === TELEPHONE_ERAS.length - 1 ? smoothstep(rawHero) : 0;
@@ -302,7 +295,7 @@ function StageRig({
       }
     }
 
-    // Camera inspection orbit + continuous orbital entry into CallFlow Hero
+    // Camera inspection orbit and smartphone screen reveal
     const activeEra: EraConfig = TELEPHONE_ERAS[displayedEraRef.current];
     const eraStart = displayedEraRef.current * ERA_SCROLL_SPAN;
     const eraLocal = THREE.MathUtils.clamp((p - eraStart) / ERA_SCROLL_SPAN, 0, 1);
@@ -329,16 +322,15 @@ function StageRig({
     const targetElevation =
       THREE.MathUtils.lerp(orbitElevation, 0.02, heroBlend) + parallaxElevation;
 
-    const orbitDistance = isSideBySide ? 4.1 : 5.05;
-    const heroDistance = isSideBySide ? (size.width >= 1280 ? 3.85 : 4.25) : (size.width >= 640 ? 6.1 : 5.75);
+    // Keep the widest models in frame on phones and bring the final screen closer.
+    const aspectCorrection = size.height / size.width;
+    const orbitDistance = Math.max(isSideBySide ? 4.1 : 5.05, 3.2 * aspectCorrection);
+    const heroDistance = Math.max(4.1, 2.65 * aspectCorrection);
     const radius = THREE.MathUtils.lerp(orbitDistance, heroDistance, heroBlend);
 
-    const orbitLookX = 0;
-    const heroLookX = isSideBySide ? -0.94 : 0;
     const orbitLookY = isSideBySide ? -0.05 : -0.18;
-    const heroLookY = isSideBySide ? 0.04 : (size.width >= 640 ? -1.05 : -0.95);
-    const lookX = THREE.MathUtils.lerp(orbitLookX, heroLookX, heroBlend);
-    const lookY = THREE.MathUtils.lerp(orbitLookY, heroLookY, heroBlend);
+    const lookX = 0;
+    const lookY = THREE.MathUtils.lerp(orbitLookY, 0, heroBlend);
 
     lookAtVec.current.set(lookX, lookY, 0);
 
@@ -460,7 +452,7 @@ class CanvasErrorBoundary extends Component<
 export function PhoneStageCanvas({
   scrollProgressRef,
   targetEraIndex,
-  jumpVersion,
+  visible,
   reducedMotion,
   onWarmupProgress,
   onStageReady,
@@ -485,6 +477,7 @@ export function PhoneStageCanvas({
       }
     >
       <Canvas
+        frameloop={visible ? 'always' : 'never'}
         dpr={[1, 2]}
         camera={{ fov: 38, position: [0, 0.25, 4.1], near: 0.1, far: 50 }}
         gl={{
@@ -499,7 +492,6 @@ export function PhoneStageCanvas({
         <StageRig
           scrollProgressRef={scrollProgressRef}
           targetEraIndex={targetEraIndex}
-          jumpVersion={jumpVersion}
           reducedMotion={reducedMotion}
           onWarmupProgress={onWarmupProgress}
           onStageReady={onStageReady}
