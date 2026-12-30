@@ -45,7 +45,7 @@ export function ArchitectureSection({
       id="architecture"
       className="scroll-mt-20 border-t border-slate-200 bg-slate-50/60"
     >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <div className="site-width py-16 lg:py-20">
         <div className="max-w-2xl">
           <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             Architecture and engineering details
@@ -185,8 +185,8 @@ export function ArchitectureSection({
             </dl>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-            <div className="flex items-baseline justify-between gap-2">
+          <div id="api-overview" className="scroll-mt-24 rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-base font-semibold text-slate-900">Key REST endpoints</h3>
               {swaggerAvailable ? (
                 <a
@@ -206,13 +206,13 @@ export function ArchitectureSection({
               {CORE_ENDPOINTS.map((ep) => (
                 <div
                   key={`${ep.method}-${ep.path}`}
-                  className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                  className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 lg:flex-col lg:items-start lg:gap-1"
                 >
                   <div className="flex items-center gap-2">
                     <span className="w-12 shrink-0 font-mono text-[11px] font-semibold text-slate-500">
                       {ep.method}
                     </span>
-                    <code className="font-mono text-xs text-slate-900">{ep.path}</code>
+                    <code className="font-mono text-xs text-slate-900 [overflow-wrap:anywhere]">{ep.path}</code>
                   </div>
                   <span className="text-xs text-slate-500 sm:text-right">{ep.purpose}</span>
                 </div>

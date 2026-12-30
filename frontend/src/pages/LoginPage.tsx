@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, Phone, Play } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, Play } from 'lucide-react';
 import { ApiClientError } from '../api';
 import { Button, Card, ErrorBanner, LoadingSpinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -110,9 +110,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
-            <Phone className="h-6 w-6" />
-          </div>
+          <img className="mb-3" src="/callflow.svg" width="48" height="48" alt="" />
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in to CallFlow</h1>
           <p className="mt-1 text-sm text-slate-500">
             Access your customer support queue, call records, and live metrics.
@@ -215,7 +213,7 @@ export function LoginPage() {
 
           <div className="mt-5 border-t border-slate-200 pt-5">
             <p className="mb-3 text-center text-xs text-slate-500">
-              No credentials or backend running? Explore with interactive sample data:
+              No account? Explore CallFlow with sample data.
             </p>
             <Button
               type="button"
@@ -233,9 +231,6 @@ export function LoginPage() {
         </Card>
 
         <div className="space-y-2 text-center text-xs text-slate-500">
-          <p>
-            Authenticated sessions use CallFlow JWT bearer tokens for agent and administrator access.
-          </p>
           <p>
             <Link to="/" className="font-medium text-brand-600 hover:text-brand-700">
               ← Back to CallFlow overview

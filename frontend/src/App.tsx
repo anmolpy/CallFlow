@@ -1,4 +1,7 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { SiteLayout } from './landing/components/SiteLayout';
+import { DevelopersPage } from './pages/DevelopersPage';
 import { AppShell } from './components/layout/AppShell';
 import { ScrollToTop } from './components/layout/ScrollToTop';
 import { AgentsPage } from './pages/AgentsPage';
@@ -10,6 +13,10 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProtectedRoute } from './routes/ProtectedRoute';
+
+const Showcase = lazy(() => import('./landing/components/TelephoneEvolutionSection').then(
+  ({ TelephoneEvolutionSection }) => ({ default: TelephoneEvolutionSection }),
+));
 
 export function App() {
   return (
@@ -29,7 +36,15 @@ export function App() {
           </Route>
         </Route>
 
-        <Route path="/" element={<LandingPage />} />
+        <Route element={<SiteLayout />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/developers" element={<DevelopersPage />} />
+          <Route path="/showcase" element={
+            <Suspense fallback={<p role="status" className="p-16 text-center">Loading the 3D showcase…</p>}>
+              <Showcase />
+            </Suspense>
+          } />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

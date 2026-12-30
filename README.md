@@ -10,9 +10,10 @@ Full-stack customer-support call management platform built with **Java 21**, **S
 When `frontend/` is deployed as a static SPA (for example via [frontend/vercel.json](frontend/vercel.json)) **without** a publicly hosted CallFlow backend URL configured:
 
 - **Available live**:
-  - The interactive 3D telephone-era landing showcase at `/` (`LandingPage`)
-  - Below-the-fold product capability tour, live preview card, and static API overview (`#api-overview`)
-  - Client-side navigation to `/login`
+  - Product overview, features, video walkthrough, and FAQs at `/`
+  - Interactive demo with sample customers, calls, and agents. Changes reset on reload or exit.
+  - Architecture, REST endpoints, and local benchmark results at `/developers`
+  - Interactive telephone history at `/showcase`. The 3D assets load only on this route.
 - **Limitations without a connected backend**:
   - **Authentication & console pages do not persist or load live data**: Signing in at `/login` and accessing `/dashboard`, `/customers`, `/customers/:id`, `/calls`, `/calls/:id`, or `/agents` requires a reachable Spring Boot API and PostgreSQL database (`VITE_API_BASE_URL` pointing to a deployed backend or a reverse proxy under `/api`).
   - With no backend deployed remotely, login requests (`POST /api/auth/login`) fail because there is no API server or database behind the static site.
@@ -125,7 +126,7 @@ Runs `67` Surefire unit/slice/integration tests, `1` Testcontainers PostgreSQL I
 ### Frontend (`frontend/`)
 ```powershell
 cd F:\CallFlow\frontend
-npm test          # Vitest + Testing Library suite (21 tests across 9 files)
+npm test          # Vitest + Testing Library suite
 npm run typecheck # TypeScript check (tsc -b --noEmit)
 npm run build     # Production Vite bundle
 ```

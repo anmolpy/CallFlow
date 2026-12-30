@@ -54,7 +54,7 @@ export function BenchmarksSection() {
       id="benchmarks"
       className="scroll-mt-20 border-t border-slate-200 bg-white"
     >
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <div className="site-width py-16 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
@@ -91,7 +91,7 @@ export function BenchmarksSection() {
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
             <p className="text-xs font-medium text-slate-500">Frontend suite (Vitest)</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">
-              21 tests across 9 files
+              Component and workflow tests
             </p>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
               Covers auth, dashboard, customers, calls, agents, demo sandbox, and TypeScript strict

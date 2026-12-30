@@ -1,0 +1,254 @@
+.site {
+  color: #0b1531;
+}
+
+.site-width {
+  width: min(88%, 1240px);
+  margin-inline: auto;
+}
+
+.site :focus-visible {
+  outline: 3px solid #204fff;
+  outline-offset: 4px;
+}
+
+.site :where(section[id]) {
+  scroll-margin-top: 73px;
+}
+
+.site-nav {
+  align-items: center;
+  gap: clamp(1rem, 2.6vw, 2.5rem);
+  color: #3f485d;
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.site nav a:hover,
+.site-nav a[aria-current] {
+  color: #204fff;
+}
+
+.site-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  border-radius: 999px;
+  min-height: 54px;
+  padding: 0 1.55rem;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+
+.site-button.compact {
+  min-height: 43px;
+  padding-inline: 1.25rem;
+  font-size: 15px;
+}
+
+.site-button.primary {
+  background: #204fff;
+  color: white;
+  box-shadow: 0 3px 6px #204fff1a;
+}
+
+.site-button.primary:hover {
+  background: #143ccf;
+}
+
+.site-button.secondary {
+  border: 1px solid #ced4e1;
+}
+
+.site-button.secondary:hover {
+  border-color: #a6b7ec;
+  background: #f4f7ff;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding-block: clamp(3.5rem, 5.3vw, 5.5rem) clamp(4rem, 6vw, 6rem);
+}
+
+.hero h1 {
+  font-size: min(6.35vw, 89px);
+  font-weight: 650;
+  letter-spacing: -.067em;
+  line-height: 1.02;
+  margin-left: -.045em;
+}
+
+.hero p {
+  max-width: 42ch;
+  margin: 1.6rem 0 2.1rem;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.55;
+  letter-spacing: -.018em;
+  color: #505b71;
+}
+
+.call-sample {
+  position: absolute;
+  left: -8%;
+  bottom: 8%;
+  width: 265px;
+  border-radius: 20px;
+  padding: 18px 21px;
+  background: white;
+  box-shadow: 0 16px 48px -10px #0b245237, 0 2px 8px #17233b0b;
+  transform-origin: bottom left;
+}
+
+.wave-bar {
+  width: 3px;
+  border-radius: 3px;
+  background: #204fff;
+}
+
+.feature-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid #e2e7f0;
+  gap: 5%;
+  padding-block: clamp(2rem, 3.5vw, 3.5rem) clamp(3.5rem, 6vw, 6rem);
+}
+
+.site-heading {
+  font-weight: 650;
+  font-size: clamp(36px, 3.7vw, 52px);
+  letter-spacing: -.06em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.site summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-button, .site-button svg, .site nav a {
+    transition: background-color .2s, color .2s, transform .2s;
+  }
+
+  .site-button.primary:hover svg {
+    transform: translateX(3px);
+  }
+
+  .wave-bar {
+    animation: speak .75s ease-in-out 5 alternate;
+  }
+}
+
+@keyframes speak {
+  from { transform: scaleY(.35); }
+  to { transform: scaleY(1); }
+}
+
+@media (max-width: 1023px) {
+  .site-width {
+    width: 92%;
+  }
+
+  .site-button {
+    min-height: 48px;
+    padding-inline: 1rem;
+    font-size: 14px;
+    gap: .4rem;
+  }
+
+  .site-nav, .site-button.compact {
+    font-size: 14px;
+  }
+
+  .call-sample {
+    transform: scale(.8);
+  }
+
+  .hero p {
+    margin-block: 1.2rem 1.6rem;
+  }
+
+  .feature-row {
+    gap: 2rem;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .site-width {
+    width: min(90%, 560px);
+  }
+
+  .site-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: white;
+    padding: .5rem 5% 1rem;
+    box-shadow: 0 18px 22px -15px #0b153120;
+  }
+
+  .site-nav a {
+    padding: .8rem 0;
+    font-size: 16px;
+  }
+
+  .site-button.compact {
+    padding-inline: .9rem;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding-block: 2.6rem 3.7rem;
+    gap: 2.25rem;
+  }
+
+  .hero h1 {
+    font-size: min(13.5vw, 80px);
+  }
+
+  .call-sample {
+    left: 4%;
+    bottom: -6%;
+  }
+
+  .feature-row {
+    gap: 1.75rem 1.25rem;
+  }
+
+  .feature-row h2 {
+    font-size: 17px;
+  }
+
+  .feature-row p {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 399px), (min-width: 768px) and (max-width: 790px) {
+  .site-button, .site-button.compact {
+    padding-inline: .65rem;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-button svg {
+    display: none;
+  }
+
+  .site header img {
+    width: 29px;
+  }
+
+  .feature-row {
+    grid-template-columns: 1fr;
+  }
+}

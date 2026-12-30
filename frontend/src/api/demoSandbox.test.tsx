@@ -5,11 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { AuthProvider } from '../context/AuthContext';
 
-// The demo flow returns to the landing page. jsdom lacks WebGL and the layout observers used by the 3D stage.
-vi.mock('../landing/components/TelephoneEvolutionSection', () => ({
-  TelephoneEvolutionSection: () => null,
-}));
-
 describe('Demo Sandbox mode', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -34,7 +29,7 @@ describe('Demo Sandbox mode', () => {
     await user.click(await screen.findByRole('button', { name: /try interactive demo/i }));
 
     expect(await screen.findByRole('heading', { name: 'Operations Dashboard' })).toBeInTheDocument();
-    expect(screen.getByText(/interactive demo sandbox/i)).toBeInTheDocument();
+    expect(screen.getByText(/exploring the demo/i)).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
 
     // Navigate to Calls and inspect Call #4821

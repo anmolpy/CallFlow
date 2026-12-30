@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Phone,
   PhoneCall,
   Users,
   X,
@@ -64,9 +63,7 @@ export function AppShell() {
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-            <Phone className="h-4 w-4" />
-          </div>
+          <img src="/callflow.svg" width="36" height="36" alt="" />
           <div>
             <p className="text-sm font-bold tracking-tight text-slate-900">CallFlow</p>
             <p className="text-xs text-slate-500">Operations Console</p>
@@ -101,12 +98,10 @@ export function AppShell() {
       </aside>
 
       {/* Mobile header & drawer */}
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <Phone className="h-4 w-4" />
-            </div>
+            <img src="/callflow.svg" width="32" height="32" alt="" />
             <span className="text-sm font-bold text-slate-900">CallFlow</span>
           </div>
           <Button
@@ -147,11 +142,10 @@ export function AppShell() {
             >
               <div className="space-y-0.5">
                 <p className="font-semibold text-slate-900">
-                  Interactive Demo Sandbox (simulated in-memory data)
+                  You’re exploring the demo
                 </p>
                 <p className="text-xs text-slate-600">
-                  No backend required. Create calls, assign agents, update statuses, and add notes;
-                  changes stay in this browser session and reset when you exit.
+                  Try assigning a call or adding a note. Your changes to the sample data reset when you exit.
                 </p>
               </div>
               <button

@@ -14,10 +14,8 @@ function resolveBackendRoot(): string {
 
 export function FeatureOverview({
   isAuthenticated,
-  onTryDemo,
 }: {
   isAuthenticated: boolean;
-  onTryDemo?: () => void;
 }) {
   const [swaggerAvailable, setSwaggerAvailable] = useState(false);
   const backendRoot = resolveBackendRoot();
@@ -68,10 +66,9 @@ export function FeatureOverview({
 
       {/* Quiet secondary API / Demo strip */}
       <section
-        id="api-overview"
         className="scroll-mt-20 border-t border-slate-200 bg-slate-50/70"
       >
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+        <div className="site-width flex flex-col justify-between gap-6 py-14 lg:flex-row lg:items-center">
           <div className="max-w-xl">
             <h2 className="text-xl font-semibold tracking-tight text-slate-900">
               Try CallFlow or inspect the repository
@@ -84,15 +81,6 @@ export function FeatureOverview({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {!isAuthenticated && onTryDemo && (
-              <button
-                type="button"
-                onClick={onTryDemo}
-                className="inline-flex min-h-[42px] items-center rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
-              >
-                Try interactive demo
-              </button>
-            )}
             <a
               href="https://github.com/anmolpy/CallFlow"
               target="_blank"

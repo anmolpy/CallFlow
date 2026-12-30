@@ -4,8 +4,8 @@ import { ERA_SCROLL_SPAN, TELEPHONE_ERAS, getTargetEraIndex, preloadAllModels } 
 import { usePrefersReducedMotion } from '../usePrefersReducedMotion';
 import { PhoneStageCanvas } from './PhoneStageCanvas';
 
-// The sticky stage starts below the 64px header and its 1px border.
-const HEADER_HEIGHT = 65;
+// The sticky stage starts below the 72px header and its 1px border.
+const HEADER_HEIGHT = 73;
 
 export function TelephoneEvolutionSection() {
   const reducedMotion = usePrefersReducedMotion();
