@@ -22,7 +22,7 @@ export function PaginationBar({
   itemLabel = 'records',
   onPageChange,
 }: PaginationBarProps) {
-  if (totalElements === 0) {
+  if (totalElements === 0 || totalPages <= 1) {
     return null;
   }
 
@@ -46,7 +46,7 @@ export function PaginationBar({
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
-          <span>Previous</span>
+          <span className="hidden sm:inline">Previous</span>
         </Button>
         <span className="px-2 text-xs font-medium text-slate-500">
           Page {page + 1} of {Math.max(1, totalPages)}
@@ -57,7 +57,7 @@ export function PaginationBar({
           onClick={() => onPageChange(page + 1)}
           aria-label="Next page"
         >
-          <span>Next</span>
+          <span className="hidden sm:inline">Next</span>
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>

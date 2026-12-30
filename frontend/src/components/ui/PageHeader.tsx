@@ -1,19 +1,28 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 interface PageHeaderProps {
   title: string;
   description?: string;
   actions?: ReactNode;
+  leading?: ReactNode;
 }
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, leading }: PageHeaderProps) {
+  useEffect(() => {
+    document.title = title + ' | CallFlow';
+    return () => { document.title = 'CallFlow'; };
+  }, [title]);
+
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+    <header className="page-heading">
+      <div className="flex min-w-0 items-center gap-4">
+        {leading}
+        <div className="min-w-0">
+          <h1>{title}</h1>
+          {description && <p className="mt-1.5 text-[15px] text-slate-600">{description}</p>}
+        </div>
       </div>
-      {actions && <div className="flex items-center gap-3">{actions}</div>}
-    </div>
+      {actions && <div className="flex flex-wrap items-center gap-2 sm:gap-3">{actions}</div>}
+    </header>
   );
 }

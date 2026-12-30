@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ApiClientError, agentsApi, callsApi } from '../api';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -22,6 +23,7 @@ import {
 } from '../components/ui';
 import type { Agent, CallDetail, CallStatus } from '../types/api';
 import {
+  AGENT_AVAILABILITY_META,
   CALL_ALLOWED_TRANSITIONS,
   CALL_STATUS_META,
   formatDateTime,
@@ -187,11 +189,11 @@ export function CallDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="detail-page space-y-5">
       <div>
         <Link
           to="/calls"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          className="text-link w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to calls</span>
@@ -215,7 +217,7 @@ export function CallDetailPage() {
           <>
             <PageHeader
               title={`Call #${call.id}`}
-              description={`Customer: ${call.customerName} • Logged ${formatDateTime(call.createdAt)}`}
+              description={`${call.customerName} · Logged ${formatDateTime(call.createdAt)}`}
               actions={
                 <>
                   <Badge tone={CALL_STATUS_META[call.status].tone}>
@@ -251,8 +253,8 @@ export function CallDetailPage() {
 
             {actionError && <ErrorBanner title="Action failed" message={actionError} />}
 
-            <div className="grid gap-6 lg:grid-cols-3">
-              <Card title="Call Overview" className="lg:col-span-2">
+            <div className="call-grid">
+              <Card title="Call details" className="call-summary">
                 <dl className="grid gap-5 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -320,11 +322,12 @@ export function CallDetailPage() {
               </Card>
 
               <Card
-                title="Workflow Controls"
+                title="Manage call"
+                className="call-actions"
                 subtitle={
                   isTerminalCallStatus(call.status)
-                    ? 'This call has reached a terminal state.'
-                    : 'Reassign agent or transition lifecycle status.'
+                    ? 'This call is closed. You can still add notes.'
+                    : 'Choose a teammate or update the call status.'
                 }
               >
                 <div className="space-y-6">
@@ -342,14 +345,14 @@ export function CallDetailPage() {
                       onChange={(e) => setSelectedAgentId(e.target.value)}
                       className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-slate-100"
                     >
-                      <option value="">Select an agent...</option>
+                      <option value="">Select an agent</option>
                       {agents.map((agent) => (
                         <option
                           key={agent.id}
                           value={agent.id}
                           disabled={agent.availabilityStatus === 'OFFLINE'}
                         >
-                          {agent.firstName} {agent.lastName} ({agent.availabilityStatus})
+                          {agent.firstName} {agent.lastName} ({AGENT_AVAILABILITY_META[agent.availabilityStatus].label})
                         </option>
                       ))}
                     </select>
@@ -364,10 +367,10 @@ export function CallDetailPage() {
                   </form>
 
                   <div className="border-t border-slate-100 pt-4">
-                    <p className="text-sm font-medium text-slate-700">Status transitions</p>
+                    <p className="text-sm font-medium text-slate-700">Call status</p>
                     {CALL_ALLOWED_TRANSITIONS[call.status].length === 0 ? (
                       <p className="mt-2 text-xs text-slate-500">
-                        No further status transitions are allowed once a call is{' '}
+                        You can’t reopen a call marked{' '}
                         {CALL_STATUS_META[call.status].label.toLowerCase()}.
                       </p>
                     ) : (
@@ -392,7 +395,7 @@ export function CallDetailPage() {
                           </div>
                         )}
 
-                        <div className="flex flex-col gap-2">
+                        <div className="status-actions">
                           {CALL_ALLOWED_TRANSITIONS[call.status].map((nextStatus) => {
                             const meta = CALL_STATUS_META[nextStatus];
                             const variant =
@@ -421,78 +424,79 @@ export function CallDetailPage() {
                   </div>
                 </div>
               </Card>
-            </div>
 
-            <Card
-              title="Notes Timeline"
-              subtitle={`${call.notes.length} note${call.notes.length === 1 ? '' : 's'} recorded`}
-              action={<MessageSquarePlus className="h-5 w-5 text-brand-600" />}
-            >
-              <div className="space-y-6">
-                <form onSubmit={handleAddNote} noValidate className="space-y-3">
-                  <div>
-                    <label htmlFor="call-note-input" className="block text-sm font-medium text-slate-700">
-                      Add call note
-                    </label>
-                    <textarea
-                      id="call-note-input"
-                      rows={3}
-                      maxLength={2000}
-                      value={noteContent}
-                      onChange={(e) => {
-                        setNoteContent(e.target.value);
-                        if (noteError) {
-                          setNoteError(null);
-                        }
-                      }}
-                      aria-invalid={Boolean(noteError)}
-                      aria-describedby={noteError ? 'call-note-error' : undefined}
-                      placeholder="Document troubleshooting steps, customer context, or resolution details..."
-                      className={`mt-1.5 block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
-                        noteError
-                          ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-200'
-                          : 'border-slate-300 focus:border-brand-500 focus:ring-brand-200'
-                      }`}
-                    />
-                    {noteError && (
-                      <p id="call-note-error" className="mt-1.5 text-xs font-medium text-rose-600">
-                        {noteError}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs text-slate-500">{noteContent.length}/2000</span>
-                    <Button type="submit" disabled={isAddingNote}>
-                      {isAddingNote ? 'Adding note...' : 'Add note'}
-                    </Button>
-                  </div>
-                </form>
-
-                {call.notes.length === 0 ? (
-                  <EmptyState
-                    title="No notes added yet"
-                    description="Notes added during or after the call appear chronologically here."
-                  />
-                ) : (
-                  <ol className="space-y-3 border-t border-slate-100 pt-5">
-                    {call.notes.map((note) => (
-                      <li
-                        key={note.id}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                          <span className="font-semibold text-slate-900">{note.authorName}</span>
-                          <span>{formatDateTime(note.createdAt)}</span>
-                        </div>
-                        <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                          {note.content}
+              <Card
+                title="Call notes"
+                className="note-panel"
+                subtitle={`${call.notes.length} note${call.notes.length === 1 ? '' : 's'} recorded`}
+                action={<MessageSquarePlus className="h-5 w-5 text-brand-600" />}
+              >
+                <div className="space-y-6">
+                  <form onSubmit={handleAddNote} noValidate className="space-y-3">
+                    <div>
+                      <label htmlFor="call-note-input" className="block text-sm font-medium text-slate-700">
+                        Add call note
+                      </label>
+                      <textarea
+                        id="call-note-input"
+                        rows={3}
+                        maxLength={2000}
+                        value={noteContent}
+                        onChange={(e) => {
+                          setNoteContent(e.target.value);
+                          if (noteError) {
+                            setNoteError(null);
+                          }
+                        }}
+                        aria-invalid={Boolean(noteError)}
+                        aria-describedby={noteError ? 'call-note-error' : undefined}
+                        placeholder="What happened? Add details for the next teammate."
+                        className={`mt-1.5 block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                          noteError
+                            ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-200'
+                            : 'border-slate-300 focus:border-brand-500 focus:ring-brand-200'
+                        }`}
+                      />
+                      {noteError && (
+                        <p id="call-note-error" className="mt-1.5 text-xs font-medium text-rose-600">
+                          {noteError}
                         </p>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            </Card>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs text-slate-500">{noteContent.length}/2000</span>
+                      <Button type="submit" disabled={isAddingNote}>
+                        {isAddingNote ? 'Adding note...' : 'Add note'}
+                      </Button>
+                    </div>
+                  </form>
+
+                  {call.notes.length === 0 ? (
+                    <EmptyState
+                      title="No notes added yet"
+                      description="Notes added during or after the call appear chronologically here."
+                    />
+                  ) : (
+                    <ol className="space-y-3 border-t border-slate-100 pt-5">
+                      {call.notes.map((note) => (
+                        <li
+                          key={note.id}
+                          className="rounded-xl bg-slate-50 p-4 [overflow-wrap:anywhere]"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span className="person font-semibold text-slate-900"><Avatar name={note.authorName} />{note.authorName}</span>
+                            <span>{formatDateTime(note.createdAt)}</span>
+                          </div>
+                          <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                            {note.content}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </Card>
+            </div>
           </>
         )
       )}

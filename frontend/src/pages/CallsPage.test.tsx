@@ -159,6 +159,17 @@ describe('CallsPage', () => {
     expect(within(table).getByText('Elena Rostova')).toBeInTheDocument();
     expect(within(table).getByText('Marcus Vance')).toBeInTheDocument();
 
+    const filters = screen.getByRole('button', { name: 'Filters' });
+    expect(filters).toHaveAttribute('aria-expanded', 'false');
+    await user.click(filters);
+    expect(screen.getByLabelText('From date')).toBeVisible();
+    await user.selectOptions(screen.getByLabelText('Filter by agent'), '2');
+    await user.click(filters);
+    expect(filters).toHaveTextContent('Filters (1)');
+    expect(screen.getByLabelText('From date')).not.toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByLabelText('Filter by agent')).toHaveValue('');
+
     await user.selectOptions(screen.getByLabelText('Filter by status'), 'COMPLETED');
     await waitFor(() => {
       const updatedTable = screen.getByRole('table');
@@ -171,6 +182,7 @@ describe('CallsPage', () => {
 
     await user.click(screen.getByRole('button', { name: /log call/i }));
     const dialog = screen.getByRole('dialog');
+    expect(await within(dialog).findByText('elena@company.example')).toBeVisible();
     await user.selectOptions(within(dialog).getByLabelText(/assign agent/i), '2');
     await user.click(within(dialog).getByRole('button', { name: /create call/i }));
 

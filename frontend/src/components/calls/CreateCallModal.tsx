@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, agentsApi, callsApi, customersApi } from '../../api';
 import type { Agent, CallDetail, CallStatus, Customer } from '../../types/api';
-import { ALL_CALL_STATUSES, CALL_STATUS_META } from '../../utils/format';
+import { AGENT_AVAILABILITY_META, ALL_CALL_STATUSES, CALL_STATUS_META } from '../../utils/format';
 import { Button, ErrorBanner, Modal } from '../ui';
 
 interface CreateCallModalProps {
@@ -198,12 +198,14 @@ export function CreateCallModal({
     }
   };
 
+  const selectedCustomer = customers.find((customer) => String(customer.id) === customerId);
+
   return (
     <Modal
       open={open}
       onClose={onClose}
       title="Log support call"
-      subtitle="Create a new support call record and optionally assign an available agent."
+      subtitle="Choose a customer and record the call details."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && <ErrorBanner title="Could not create call" message={formError} />}
@@ -223,7 +225,7 @@ export function CreateCallModal({
               }
             }}
             aria-invalid={Boolean(fieldErrors.customerId)}
-            aria-describedby={fieldErrors.customerId ? 'call-customer-error' : undefined}
+            aria-describedby={fieldErrors.customerId ? 'call-customer-error' : selectedCustomer ? 'customer-email' : undefined}
             className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-slate-100"
           >
             {customers.length === 0 ? (
@@ -231,11 +233,16 @@ export function CreateCallModal({
             ) : (
               customers.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.firstName} {item.lastName} ({item.email})
+                  {item.firstName} {item.lastName} · #{item.id}
                 </option>
               ))
             )}
           </select>
+          {selectedCustomer && (
+            <p id="customer-email" className="mt-1.5 text-sm text-slate-600 [overflow-wrap:anywhere]">
+              {selectedCustomer.email}
+            </p>
+          )}
           {fieldErrors.customerId && (
             <p id="call-customer-error" className="mt-1.5 text-xs font-medium text-rose-600">
               {fieldErrors.customerId}
@@ -258,7 +265,7 @@ export function CreateCallModal({
               <option value="">Unassigned</option>
               {agents.map((agent) => (
                 <option key={agent.id} value={agent.id} disabled={agent.availabilityStatus === 'OFFLINE'}>
-                  {agent.firstName} {agent.lastName} ({agent.availabilityStatus})
+                  {agent.firstName} {agent.lastName} ({AGENT_AVAILABILITY_META[agent.availabilityStatus].label})
                 </option>
               ))}
             </select>
@@ -346,7 +353,7 @@ export function CreateCallModal({
                 setFieldErrors((prev) => ({ ...prev, durationSeconds: undefined }));
               }
             }}
-            placeholder="Auto-calculated from start and end times"
+            placeholder="Calculate automatically"
             className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
           />
           {fieldErrors.durationSeconds && (

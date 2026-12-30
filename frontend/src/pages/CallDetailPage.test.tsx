@@ -134,7 +134,7 @@ describe('CallDetailPage', () => {
     await waitFor(() => {
       expect(screen.getByText('3m 0s')).toBeInTheDocument();
       expect(
-        screen.getByText(/no further status transitions are allowed once a call is completed/i),
+        screen.getByText(/you can’t reopen a call marked completed/i),
       ).toBeInTheDocument();
     });
 

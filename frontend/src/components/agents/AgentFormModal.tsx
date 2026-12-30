@@ -126,8 +126,8 @@ export function AgentFormModal({ open, agent, onClose, onSaved }: AgentFormModal
       title={isEditing ? 'Edit agent' : 'Add agent'}
       subtitle={
         isEditing
-          ? 'Update agent profile details and initial roster status.'
-          : 'Add a new support agent to the CallFlow team roster.'
+          ? 'Update contact details or availability.'
+          : 'Add a teammate to the support roster.'
       }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">

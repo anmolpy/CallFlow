@@ -30,13 +30,13 @@ export function isTerminalCallStatus(status: CallStatus): boolean {
 
 export const CALL_STATUS_META: Record<
   CallStatus,
-  { label: string; tone: BadgeTone; barClass: string }
+  { label: string; tone: BadgeTone; color: string }
 > = {
-  QUEUED: { label: 'Queued', tone: 'warning', barClass: 'bg-amber-500' },
-  IN_PROGRESS: { label: 'In Progress', tone: 'info', barClass: 'bg-blue-500' },
-  COMPLETED: { label: 'Completed', tone: 'success', barClass: 'bg-emerald-500' },
-  MISSED: { label: 'Missed', tone: 'danger', barClass: 'bg-rose-500' },
-  CANCELLED: { label: 'Cancelled', tone: 'neutral', barClass: 'bg-slate-400' },
+  QUEUED: { label: 'Queued', tone: 'warning', color: '#ffb036' },
+  IN_PROGRESS: { label: 'In Progress', tone: 'info', color: '#204fff' },
+  COMPLETED: { label: 'Completed', tone: 'success', color: '#22b794' },
+  MISSED: { label: 'Missed', tone: 'danger', color: '#f16b78' },
+  CANCELLED: { label: 'Cancelled', tone: 'neutral', color: '#bcc7dd' },
 };
 
 export const AGENT_AVAILABILITY_META: Record<

@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
-  Mail,
   Pencil,
-  Phone,
   Plus,
   Search,
   X,
@@ -13,6 +11,7 @@ import {
 import { ApiClientError, customersApi } from '../api';
 import { CustomerFormModal } from '../components/customers/CustomerFormModal';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -128,7 +127,7 @@ export function CustomersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Customers"
-        description="Search customer contacts, update records, and open call histories."
+        description="Find contact details and review past calls."
         actions={
           <Button onClick={openCreateModal}>
             <Plus className="h-4 w-4" />
@@ -170,10 +169,11 @@ export function CustomersPage() {
       )}
 
       <Card
-        title="Customer Directory"
+        className="directory"
+        title="Customer directory"
         subtitle={
           directory
-            ? `${directory.totalElements.toLocaleString()} total customer${
+            ? `${directory.totalElements.toLocaleString()} customer${
                 directory.totalElements === 1 ? '' : 's'
               }`
             : 'Filter by customer name, email, or phone number'
@@ -201,7 +201,7 @@ export function CustomersPage() {
                   aria-label="Search customers"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search by name, email, or phone..."
+                  placeholder="Name, email or phone"
                   className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                 />
               </div>
@@ -268,111 +268,46 @@ export function CustomersPage() {
             )
           ) : (
             <>
-              {/* Desktop table */}
-              <div className="hidden overflow-x-auto md:block">
-                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                  <thead>
-                    <tr className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      <th className="py-3 pr-4">Customer</th>
-                      <th className="px-4 py-3">Email</th>
-                      <th className="px-4 py-3">Phone</th>
-                      <th className="px-4 py-3">Added</th>
-                      <th className="py-3 pl-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {customers.map((customer) => (
-                      <tr key={customer.id} className="transition-colors hover:bg-slate-50">
-                        <td className="py-3.5 pr-4">
-                          <Link
-                            to={`/customers/${customer.id}`}
-                            className="font-semibold text-slate-900 hover:text-brand-700 hover:underline"
-                          >
-                            {customer.firstName} {customer.lastName}
-                          </Link>
+              <table className="records">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Added</th>
+                    <th className="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {customers.map((customer) => {
+                    const name = `${customer.firstName} ${customer.lastName}`;
+                    return (
+                      <tr key={customer.id}>
+                        <td>
+                          <div className="person">
+                            <Avatar name={name} />
+                            <div>
+                              <Link className="font-semibold" to={`/customers/${customer.id}`}>{name}</Link>
+                              <p className="text-xs text-slate-500">{customer.email}</p>
+                            </div>
+                          </div>
                         </td>
-                        <td className="px-4 py-3.5 text-slate-600">{customer.email}</td>
-                        <td className="px-4 py-3.5 text-slate-600">{customer.phoneNumber}</td>
-                        <td className="px-4 py-3.5 text-slate-500">
-                          {formatDateTime(customer.createdAt)}
-                        </td>
-                        <td className="py-2.5 pl-4">
-                          <div className="flex items-center justify-end gap-2">
-                            <Button
-                              variant="secondary"
-                              onClick={() => openEditModal(customer)}
-                              aria-label={`Edit ${customer.firstName} ${customer.lastName}`}
-                            >
-                              <Pencil className="h-4 w-4" />
-                              <span>Edit</span>
+                        <td data-label="Phone">{customer.phoneNumber}</td>
+                        <td data-label="Added">{formatDateTime(customer.createdAt)}</td>
+                        <td>
+                          <div className="flex flex-wrap items-center justify-end gap-4">
+                            <Button variant="secondary" onClick={() => openEditModal(customer)} aria-label={`Edit ${name}`}>
+                              <Pencil size={14} /> Edit
                             </Button>
-                            <Link
-                              to={`/customers/${customer.id}`}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-brand-600 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                            >
-                              <span>View profile</span>
-                              <ArrowRight className="h-4 w-4" />
+                            <Link className="text-link" to={`/customers/${customer.id}`}>
+                              View profile <ArrowRight size={15} />
                             </Link>
                           </div>
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile cards */}
-              <div className="space-y-3 md:hidden">
-                {customers.map((customer) => (
-                  <div
-                    key={customer.id}
-                    className="rounded-xl border border-slate-200 bg-white p-4 transition-transform duration-150 hover:-translate-y-0.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <Link
-                          to={`/customers/${customer.id}`}
-                          className="text-base font-semibold text-slate-900 hover:text-brand-700 hover:underline"
-                        >
-                          {customer.firstName} {customer.lastName}
-                        </Link>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          Added {formatDateTime(customer.createdAt)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 space-y-1.5 text-sm text-slate-600">
-                      <p className="flex items-center gap-2 break-all">
-                        <Mail className="h-4 w-4 shrink-0 text-slate-400" />
-                        <span>{customer.email}</span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 shrink-0 text-slate-400" />
-                        <span>{customer.phoneNumber}</span>
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Button
-                        variant="secondary"
-                        className="flex-1"
-                        onClick={() => openEditModal(customer)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                        <span>Edit</span>
-                      </Button>
-                      <Link
-                        to={`/customers/${customer.id}`}
-                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100"
-                      >
-                        <span>View profile</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    );
+                  })}
+                </tbody>
+              </table>
 
               {directory && (
                 <PaginationBar

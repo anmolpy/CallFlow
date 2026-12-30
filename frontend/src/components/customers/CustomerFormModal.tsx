@@ -139,8 +139,8 @@ export function CustomerFormModal({ open, customer, onClose, onSaved }: Customer
       title={isEditing ? 'Edit customer' : 'Add customer'}
       subtitle={
         isEditing
-          ? 'Update customer contact details for future support calls.'
-          : 'Create a customer contact record before logging support calls.'
+          ? 'Update the contact details for this customer.'
+          : 'Save contact details for future calls.'
       }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, Mail, Pencil, Plus, Search, X } from 'lucide-react';
+import { CheckCircle2, Pencil, Plus, Search, X } from 'lucide-react';
 import { ApiClientError, agentsApi } from '../api';
 import { AgentFormModal } from '../components/agents/AgentFormModal';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -159,7 +160,7 @@ export function AgentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Agents"
-        description="View support agent availability, manage live roster status, and administer team accounts."
+        description="See who’s available and update your team’s status."
         actions={
           isAdmin ? (
             <Button onClick={openCreateModal}>
@@ -203,12 +204,13 @@ export function AgentsPage() {
       )}
 
       <Card
-        title="Agent Roster"
+        className="directory"
+        title="Team roster"
         subtitle={
           agentsPage
             ? `${agentsPage.totalElements.toLocaleString()} agent${
                 agentsPage.totalElements === 1 ? '' : 's'
-              } in directory`
+              }`
             : 'Filter by agent name, email, or availability status'
         }
         action={!isAdmin ? <Badge tone="neutral">Admin role required to create/edit</Badge> : undefined}
@@ -229,7 +231,7 @@ export function AgentsPage() {
                   aria-label="Search agents"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search agents by name or email..."
+                  placeholder="Name or email"
                   className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                 />
               </div>
@@ -311,123 +313,59 @@ export function AgentsPage() {
             )
           ) : (
             <>
-              <div className="hidden overflow-x-auto md:block">
-                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                  <thead>
-                    <tr className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      <th className="py-3 pr-4">Agent</th>
-                      <th className="px-4 py-3">Email</th>
-                      <th className="px-4 py-3">Current Status</th>
-                      <th className="px-4 py-3">Set Availability</th>
-                      <th className="px-4 py-3">Joined</th>
-                      {isAdmin && <th className="py-3 pl-4 text-right">Actions</th>}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {agents.map((agent) => {
-                      const meta = AGENT_AVAILABILITY_META[agent.availabilityStatus];
-                      return (
-                        <tr key={agent.id} className="transition-colors hover:bg-slate-50">
-                          <td className="py-3.5 pr-4 font-semibold text-slate-900">
-                            {agent.firstName} {agent.lastName}
-                          </td>
-                          <td className="px-4 py-3.5 text-slate-600">{agent.email}</td>
-                          <td className="px-4 py-3.5">
-                            <Badge tone={meta.tone}>{meta.label}</Badge>
-                          </td>
-                          <td className="px-4 py-2.5">
-                            <select
-                              aria-label={`Availability for ${agent.firstName} ${agent.lastName}`}
-                              value={agent.availabilityStatus}
-                              disabled={updatingAgentId === agent.id}
-                              onChange={(e) =>
-                                void handleAvailabilityChange(
-                                  agent,
-                                  e.target.value as AgentAvailabilityStatus,
-                                )
-                              }
-                              className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-slate-100"
-                            >
-                              {ALL_AGENT_STATUSES.map((status) => (
-                                <option key={status} value={status}>
-                                  {AGENT_AVAILABILITY_META[status].label}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td className="px-4 py-3.5 text-slate-500">
-                            {formatDateTime(agent.createdAt)}
-                          </td>
-                          {isAdmin && (
-                            <td className="py-2.5 pl-4 text-right">
-                              <Button
-                                variant="secondary"
-                                aria-label={`Edit ${agent.firstName} ${agent.lastName}`}
-                                onClick={() => openEditModal(agent)}
-                              >
-                                <Pencil className="h-4 w-4" />
-                                <span>Edit</span>
-                              </Button>
-                            </td>
-                          )}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="space-y-3 md:hidden">
-                {agents.map((agent) => {
-                  const meta = AGENT_AVAILABILITY_META[agent.availabilityStatus];
-                  return (
-                    <div
-                      key={agent.id}
-                      className="rounded-xl border border-slate-200 bg-white p-4 transition-transform duration-150 hover:-translate-y-0.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-base font-semibold text-slate-900">
-                            {agent.firstName} {agent.lastName}
-                          </p>
-                          <p className="mt-1 flex items-center gap-1.5 break-all text-xs text-slate-500">
-                            <Mail className="h-3.5 w-3.5 shrink-0" />
-                            <span>{agent.email}</span>
-                          </p>
-                        </div>
-                        <Badge tone={meta.tone}>{meta.label}</Badge>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <select
-                          aria-label={`Mobile availability for ${agent.firstName} ${agent.lastName}`}
-                          value={agent.availabilityStatus}
-                          disabled={updatingAgentId === agent.id}
-                          onChange={(e) =>
-                            void handleAvailabilityChange(
-                              agent,
-                              e.target.value as AgentAvailabilityStatus,
-                            )
-                          }
-                          className="min-h-[44px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                        >
-                          {ALL_AGENT_STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                              {AGENT_AVAILABILITY_META[status].label}
-                            </option>
-                          ))}
-                        </select>
+              <table className="records">
+                <thead>
+                  <tr>
+                    <th>Agent</th>
+                    <th>Availability</th>
+                    <th>Joined</th>
+                    {isAdmin && <th className="text-right">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {agents.map((agent) => {
+                    const meta = AGENT_AVAILABILITY_META[agent.availabilityStatus];
+                    const name = `${agent.firstName} ${agent.lastName}`;
+                    return (
+                      <tr key={agent.id}>
+                        <td>
+                          <div className="person">
+                            <Avatar name={name} />
+                            <div>
+                              <p className="font-semibold">{name}</p>
+                              <p className="text-xs text-slate-500">{agent.email}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td data-label="Availability">
+                          <select
+                            className="availability min-h-10 border px-3 text-sm font-semibold disabled:opacity-60"
+                            data-tone={meta.tone}
+                            aria-label={`Availability for ${name}`}
+                            value={agent.availabilityStatus}
+                            disabled={updatingAgentId === agent.id}
+                            onChange={(event) =>
+                              void handleAvailabilityChange(agent, event.target.value as AgentAvailabilityStatus)
+                            }
+                          >
+                            {ALL_AGENT_STATUSES.map((status) => (
+                              <option key={status} value={status}>{AGENT_AVAILABILITY_META[status].label}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td data-label="Joined">{formatDateTime(agent.createdAt)}</td>
                         {isAdmin && (
-                          <Button variant="secondary" onClick={() => openEditModal(agent)}>
-                            <Pencil className="h-4 w-4" />
-                            <span>Edit</span>
-                          </Button>
+                          <td className="text-right">
+                            <Button variant="secondary" aria-label={`Edit ${name}`} onClick={() => openEditModal(agent)}>
+                              <Pencil size={14} /> Edit
+                            </Button>
+                          </td>
                         )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
 
               {agentsPage && (
                 <PaginationBar

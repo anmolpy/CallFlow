@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useLayoutEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -10,58 +10,46 @@ interface ModalProps {
 }
 
 export function Modal({ open, onClose, title, subtitle, children }: ModalProps) {
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
+  useLayoutEffect(() => {
+    const node = dialog.current;
+    if (!node || !open) return;
+    const trigger = document.activeElement;
+    node.showModal();
+    return () => {
+      node.close();
+      // React may remove the dialog before the browser can restore focus.
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
       }
     };
+  }, [open]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open, onClose]);
-
-  if (!open) {
-    return null;
-  }
-
+  if (!open) return null;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45 p-3 sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
+    <dialog
+      ref={dialog}
+      aria-labelledby={id}
+      className="workspace-dialog"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
-      <div
-        className="fixed inset-0"
-        aria-hidden="true"
-        onClick={onClose}
-      />
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+      <div className="p-5 sm:p-7">
+        <div className="mb-6 flex items-start justify-between gap-3">
           <div>
-            <h2 id="modal-title" className="text-lg font-semibold text-slate-900">
-              {title}
-            </h2>
-            {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+            <img src="/callflow.svg" width="33" height="33" alt="" className="mb-3" />
+            <h2 id={id} className="text-2xl font-bold tracking-[-.045em]">{title}</h2>
+            {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <X className="h-5 w-5" />
+          <button type="button" onClick={onClose} aria-label="Close dialog"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 hover:bg-slate-200">
+            <X size={18} />
           </button>
         </div>
-        <div className="max-h-[80vh] overflow-y-auto px-6 py-5">{children}</div>
+        {children}
       </div>
-    </div>
+    </dialog>
   );
 }

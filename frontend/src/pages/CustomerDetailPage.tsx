@@ -5,10 +5,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar,
-  CheckCircle2,
   Mail,
-  Pencil,
   Phone,
+  CheckCircle2,
+  Pencil,
   PhoneCall,
   Plus,
   X,
@@ -17,6 +17,7 @@ import { ApiClientError, customersApi } from '../api';
 import { CreateCallModal } from '../components/calls/CreateCallModal';
 import { CustomerFormModal } from '../components/customers/CustomerFormModal';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -98,11 +99,11 @@ export function CustomerDetailPage() {
   const calls = callsPage?.content ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="detail-page space-y-5">
       <div>
         <Link
           to="/customers"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          className="text-link w-fit"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to customers</span>
@@ -126,7 +127,8 @@ export function CustomerDetailPage() {
           <>
             <PageHeader
               title={`${customer.firstName} ${customer.lastName}`}
-              description={`Customer #${customer.id} contact record and chronological call history.`}
+              description={`Customer #${customer.id}`}
+              leading={<Avatar name={`${customer.firstName} ${customer.lastName}`} large />}
               actions={
                 <>
                   <Button variant="secondary" onClick={() => setEditModalOpen(true)}>
@@ -173,9 +175,9 @@ export function CustomerDetailPage() {
               />
             )}
 
-            <div className="grid gap-6 lg:grid-cols-3">
-              <Card title="Contact Information" className="lg:col-span-1">
-                <dl className="space-y-4 text-sm">
+            <div className="profile-grid">
+              <Card title="Contact details" className="contact-panel">
+                <dl className="contact-list text-sm">
                   <div>
                     <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
                       <Mail className="h-3.5 w-3.5" />
@@ -210,7 +212,7 @@ export function CustomerDetailPage() {
               </Card>
 
               <Card
-                title="Call History"
+                title="Call history"
                 subtitle={
                   callsPage
                     ? `${callsPage.totalElements.toLocaleString()} call${
@@ -219,7 +221,7 @@ export function CustomerDetailPage() {
                     : 'Customer support interactions'
                 }
                 action={<PhoneCall className="h-5 w-5 text-brand-600" />}
-                className="lg:col-span-2"
+                className="history-panel"
               >
                 {calls.length === 0 ? (
                   <EmptyState
@@ -234,86 +236,31 @@ export function CustomerDetailPage() {
                   />
                 ) : (
                   <div className="space-y-4">
-                    <div className="hidden overflow-x-auto md:block">
-                      <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                        <thead>
-                          <tr className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            <th className="py-3 pr-4">Call</th>
-                            <th className="px-4 py-3">Status</th>
-                            <th className="px-4 py-3">Agent</th>
-                            <th className="px-4 py-3 text-right">Duration</th>
-                            <th className="px-4 py-3">Logged</th>
-                            <th className="py-3 pl-4 text-right">Details</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {calls.map((call) => {
-                            const statusMeta = CALL_STATUS_META[call.status];
-                            return (
-                              <tr key={call.id} className="transition-colors hover:bg-slate-50">
-                                <td className="py-3 pr-4 font-semibold text-slate-900">
-                                  #{call.id}
-                                </td>
-                                <td className="px-4 py-3">
-                                  <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
-                                </td>
-                                <td className="px-4 py-3 text-slate-700">
-                                  {call.agentName ?? 'Unassigned'}
-                                </td>
-                                <td className="px-4 py-3 text-right text-slate-700">
-                                  {formatDuration(call.durationSeconds)}
-                                </td>
-                                <td className="px-4 py-3 text-slate-500">
-                                  {formatDateTime(call.createdAt)}
-                                </td>
-                                <td className="py-2 pl-4 text-right">
-                                  <Link
-                                    to={`/calls/${call.id}`}
-                                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50 hover:text-brand-700"
-                                  >
-                                    <span>Open call</span>
-                                    <ArrowRight className="h-4 w-4" />
-                                  </Link>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <div className="space-y-3 md:hidden">
-                      {calls.map((call) => {
-                        const statusMeta = CALL_STATUS_META[call.status];
-                        return (
-                          <div
-                            key={call.id}
-                            className="rounded-xl border border-slate-200 bg-white p-4"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-slate-900">Call #{call.id}</span>
-                              <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
-                            </div>
-                            <p className="mt-2 text-sm text-slate-600">
-                              Agent: {call.agentName ?? 'Unassigned'} • Duration:{' '}
-                              {formatDuration(call.durationSeconds)}
-                            </p>
-                            <p className="mt-1 text-xs text-slate-500">
-                              {formatDateTime(call.createdAt)}
-                            </p>
-                            <div className="mt-3">
-                              <Link
-                                to={`/calls/${call.id}`}
-                                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100"
-                              >
-                                <span>Open call</span>
-                                <ArrowRight className="h-4 w-4" />
-                              </Link>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <table className="records">
+                      <thead>
+                        <tr>
+                          <th>Call</th><th>Status</th><th>Agent</th><th>Duration</th><th>Logged</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {calls.map((call) => {
+                          const meta = CALL_STATUS_META[call.status];
+                          return (
+                            <tr key={call.id}>
+                              <td>
+                                <Link className="text-link" to={`/calls/${call.id}`} aria-label={`Open call #${call.id}`}>
+                                  #{call.id} <ArrowRight size={15} />
+                                </Link>
+                              </td>
+                              <td data-label="Status"><Badge tone={meta.tone}>{meta.label}</Badge></td>
+                              <td data-label="Agent">{call.agentName ?? 'Unassigned'}</td>
+                              <td data-label="Duration">{formatDuration(call.durationSeconds)}</td>
+                              <td data-label="Logged">{formatDateTime(call.createdAt)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
 
                     {callsPage && (
                       <PaginationBar
