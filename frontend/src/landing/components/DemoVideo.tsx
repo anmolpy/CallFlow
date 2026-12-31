@@ -2,8 +2,15 @@ import { useState, type RefObject } from 'react';
 
 const videoUrl = '/callflow-tour-75.mp4';
 
-export function DemoVideo({ video }: { video: RefObject<HTMLVideoElement> }) {
+interface DemoVideoProps {
+  video: RefObject<HTMLVideoElement>;
+  opened: boolean;
+  onPlay: () => void;
+}
+
+export function DemoVideo({ video, opened, onPlay }: DemoVideoProps) {
   const [failed, setFailed] = useState(false);
+  const showCover = !opened && !failed;
 
   return (
     <section id="walkthrough" aria-labelledby="walkthrough-title" className="bg-[#f3f6ff]">
@@ -16,18 +23,28 @@ export function DemoVideo({ video }: { video: RefObject<HTMLVideoElement> }) {
           </p>
         </div>
         <div className="mx-auto max-w-[140svh]">
-          <video
-            ref={video}
-            tabIndex={0}
-            aria-label="CallFlow walkthrough with captions"
-            className="block aspect-video w-full scroll-mt-[73px] rounded-2xl border border-slate-200 bg-slate-900 shadow-lg"
-            src={videoUrl}
-            poster="/callflow-walkthrough.jpg"
-            playsInline
-            preload="none"
-            controls
-            onError={() => setFailed(true)}
-          />
+          <div className="relative rounded-2xl bg-slate-900 shadow-xl shadow-blue-950/15">
+            <video
+              ref={video}
+              tabIndex={showCover ? -1 : 0}
+              aria-label="CallFlow walkthrough with captions"
+              className="block aspect-video w-full scroll-mt-[73px] rounded-2xl"
+              src={videoUrl}
+              poster="/callflow-tour-cover.webp"
+              playsInline
+              preload="none"
+              controls={!showCover}
+              onError={() => setFailed(true)}
+            />
+            {showCover && (
+              <button
+                type="button"
+                aria-label="Play tour — Two agents. One answer. (1 minute 15 seconds)"
+                className="absolute inset-0 rounded-2xl hover:backdrop-brightness-110 motion-safe:transition"
+                onClick={onPlay}
+              />
+            )}
+          </div>
           {failed && (
             <p role="alert" className="mt-3 text-sm text-slate-700">
               Playback failed. <a href={videoUrl} className="text-brand-700 underline">Open the video directly</a>

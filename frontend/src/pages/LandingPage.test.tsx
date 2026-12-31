@@ -58,14 +58,17 @@ describe('Public CallFlow pages', () => {
     expect(scrollIntoView.mock.contexts).toContain(document.getElementById(id));
   });
 
-  it('starts the captioned walkthrough from Watch tour without a transcript link', async () => {
+  it.each([/^Watch tour$/, /^Play tour/])('starts the walkthrough from %s and reveals native controls', async (name) => {
     const user = userEvent.setup();
     visit();
     const player = screen.getByLabelText('CallFlow walkthrough with captions') as HTMLVideoElement;
     const play = vi.spyOn(player, 'play').mockResolvedValue(undefined);
     expect(player.preload).toBe('none');
+    expect(player.controls).toBe(false);
+    expect(player).toHaveAttribute('poster', '/callflow-tour-cover.webp');
+    await user.click(screen.getByRole('button', { name }));
     expect(player.controls).toBe(true);
-    await user.click(screen.getByRole('button', { name: 'Watch tour' }));
+    expect(screen.queryByRole('button', { name: /^Play tour/ })).not.toBeInTheDocument();
     expect(scrollIntoView.mock.contexts).toContain(player);
     expect(player).toHaveFocus();
     expect(play).toHaveBeenCalledTimes(1);

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { ChartNoAxesCombined, Headset, History, ListOrdered, Phone, Play, Plus } from 'lucide-react';
 import { DemoButton } from '../landing/components/SiteLayout';
@@ -54,6 +54,7 @@ function SupportPortrait() {
 export function LandingPage() {
   const { hash } = useLocation();
   const video = useRef<HTMLVideoElement>(null);
+  const [tourOpened, setTourOpened] = useState(false);
 
   // Keep existing bookmarks pointing to the appropriate public page.
   if (['#architecture', '#benchmarks', '#api-overview'].includes(hash)) {
@@ -64,6 +65,7 @@ export function LandingPage() {
   function watchTour() {
     const player = video.current;
     if (!player) return;
+    setTourOpened(true);
     player.scrollIntoView({ block: 'center' });
     player.focus({ preventScroll: true });
     void player.play().catch(() => {
@@ -101,7 +103,7 @@ export function LandingPage() {
         ))}
       </section>
 
-      <DemoVideo video={video} />
+      <DemoVideo video={video} opened={tourOpened} onPlay={watchTour} />
 
       <section id="faq" className="site-width grid gap-8 py-16 md:grid-cols-[2fr_3fr] lg:py-28">
         <h2 className="site-heading">Common questions</h2>
