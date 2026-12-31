@@ -58,7 +58,7 @@ describe('Public CallFlow pages', () => {
     expect(scrollIntoView.mock.contexts).toContain(document.getElementById(id));
   });
 
-  it('starts the captioned walkthrough from Watch tour and offers a transcript', async () => {
+  it('starts the captioned walkthrough from Watch tour without a transcript link', async () => {
     const user = userEvent.setup();
     visit();
     const player = screen.getByLabelText('CallFlow walkthrough with captions') as HTMLVideoElement;
@@ -69,7 +69,7 @@ describe('Public CallFlow pages', () => {
     expect(scrollIntoView.mock.contexts).toContain(player);
     expect(player).toHaveFocus();
     expect(play).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('link', { name: 'Read the transcript' })).toHaveAttribute('href', '/callflow-tour-transcript.txt');
+    expect(screen.queryByRole('link', { name: 'Read the transcript' })).not.toBeInTheDocument();
   });
 
   it('starts a demo without the API and lets visitors resume it from the homepage', async () => {

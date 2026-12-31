@@ -28,9 +28,6 @@ export function DemoVideo({ video }: { video: RefObject<HTMLVideoElement> }) {
             controls
             onError={() => setFailed(true)}
           />
-          <a href="/callflow-tour-transcript.txt" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline">
-            Read the transcript
-          </a>
           {failed && (
             <p role="alert" className="mt-3 text-sm text-slate-700">
               Playback failed. <a href={videoUrl} className="text-brand-700 underline">Open the video directly</a>
