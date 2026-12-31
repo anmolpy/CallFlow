@@ -1,4 +1,5 @@
 import { useState, type RefObject } from 'react';
+import { Play } from 'lucide-react';
 
 const videoUrl = '/callflow-tour-75.mp4';
 
@@ -23,14 +24,14 @@ export function DemoVideo({ video, opened, onPlay }: DemoVideoProps) {
           </p>
         </div>
         <div className="mx-auto max-w-[140svh]">
-          <div className="relative rounded-2xl bg-slate-900 shadow-xl shadow-blue-950/15">
+          <div className="tour-player relative rounded-2xl bg-slate-900 shadow-xl shadow-blue-950/15">
             <video
               ref={video}
               tabIndex={showCover ? -1 : 0}
               aria-label="CallFlow walkthrough with captions"
               className="block aspect-video w-full scroll-mt-[73px] rounded-2xl"
               src={videoUrl}
-              poster="/callflow-tour-cover.webp"
+              poster="/tour-poster.webp"
               playsInline
               preload="none"
               controls={!showCover}
@@ -40,9 +41,16 @@ export function DemoVideo({ video, opened, onPlay }: DemoVideoProps) {
               <button
                 type="button"
                 aria-label="Play tour — Two agents. One answer. (1 minute 15 seconds)"
-                className="absolute inset-0 rounded-2xl hover:backdrop-brightness-110 motion-safe:transition"
+                className="tour-cover absolute inset-0 rounded-2xl"
                 onClick={onPlay}
-              />
+              >
+                <span className="tour-play" aria-hidden="true">
+                  <Play fill="currentColor" strokeWidth={1.5} />
+                </span>
+                <span className="tour-caption" aria-hidden="true">
+                  Play tour <span>1:15</span>
+                </span>
+              </button>
             )}
           </div>
           {failed && (

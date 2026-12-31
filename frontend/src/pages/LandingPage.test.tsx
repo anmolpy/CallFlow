@@ -65,7 +65,7 @@ describe('Public CallFlow pages', () => {
     const play = vi.spyOn(player, 'play').mockResolvedValue(undefined);
     expect(player.preload).toBe('none');
     expect(player.controls).toBe(false);
-    expect(player).toHaveAttribute('poster', '/callflow-tour-cover.webp');
+    expect(player).toHaveAttribute('poster', '/tour-poster.webp');
     await user.click(screen.getByRole('button', { name }));
     expect(player.controls).toBe(true);
     expect(screen.queryByRole('button', { name: /^Play tour/ })).not.toBeInTheDocument();

@@ -23,16 +23,17 @@ const waveform = [
   8, 5, 11, 17, 25, 17, 12, 5, 10, 18, 29, 36, 22, 15, 27, 18, 9, 5, 12, 17, 10, 5, 8, 4,
 ];
 
-function SupportPortrait() {
+function DashboardPreview() {
   return (
-    <div className="relative">
-      <img
-        className="w-full rounded-[24px] bg-blue-800 sm:rounded-[32px]"
-        width="1402"
-        height="1122"
-        alt="A support agent smiling during a call"
-        src="/support.webp"
-      />
+    <div className="dashboard-preview">
+      <div className="dashboard-frame">
+        <img
+          width="2224"
+          height="1400"
+          alt="CallFlow dashboard showing the active queue, call volume and calls by status"
+          src="/hero-dashboard.webp"
+        />
+      </div>
       <div className="call-sample" aria-hidden="true">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-full bg-emerald-50 text-emerald-600">
@@ -88,7 +89,7 @@ export function LandingPage() {
             </button>
           </div>
         </div>
-        <SupportPortrait />
+        <DashboardPreview />
       </section>
 
       <section id="features" className="site-width feature-row" aria-label="CallFlow features">
