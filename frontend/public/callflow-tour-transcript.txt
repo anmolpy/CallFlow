@@ -1,94 +1,55 @@
 CallFlow — When a customer calls back
 
 [00:00] Narrator
-Elena called yesterday about a duplicate charge. Today, she’s calling back.
+Here’s how two agents solve one billing problem in CallFlow.
 
-[00:06] Elena
-Hi, I called yesterday about a charge on my invoice.
-
-[00:10] Elena
+[00:04] Elena
 I think I was billed twice for the same delivery.
 
-[00:13] Narrator
-In this example, the phone system sends her call details to the queue.
+[00:07] Narrator
+Elena’s call appears at the top of the queue.
 
-[00:19] Narrator
-Jordan opens the new call, assigns it to himself, and marks it in progress.
+[00:11] Narrator
+Jordan assigns it to himself and marks it in progress.
+
+[00:16] Narrator
+Clicking Elena’s name brings up her call history.
+
+[00:20] Narrator
+Yesterday’s note shows that Maya confirmed the duplicate charge and requested a corrected invoice.
 
 [00:26] Jordan
-Hi, Elena. I’m Jordan. Let me pull up yesterday’s call.
+The new total is sixty dollars. I’ll email it to you now.
 
-[00:30] Narrator
-He clicks Elena’s name to see her call history, then opens yesterday’s call.
-
-[00:37] Narrator
-Maya’s note tells him exactly where they left off.
-
-[00:41] Jordan
-Okay, I see Maya confirmed the duplicate charge and requested a corrected invoice.
-
-[00:46] Elena
-Great. Is it ready yet?
-
-[00:52] Jordan
-Yes, it’s ready. The new total is sixty dollars. I’ll email it to you now.
-
-[00:58] Elena
+[00:30] Elena
 I just got it. Thank you, Jordan.
 
-[01:00] Jordan
-You’re welcome. Have a good afternoon.
+[00:33] Narrator
+Before closing the call, Jordan saves the invoice number and both amounts.
 
-[01:03] Narrator
-Jordan returns to today’s call and records the corrected invoice number and amount.
+[00:39] Narrator
+An hour later, Priya takes Elena’s next call.
 
-[01:10] Narrator
-He marks the call complete. His note stays with Elena’s record.
+[00:43] Elena
+I spoke to Jordan earlier, and now I have two invoices.
 
-[01:16] Narrator
-An hour later, Elena calls again. This time, Priya takes the call.
-
-[01:25] Priya
-Thanks for calling. This is Priya. How can I help?
-
-[01:29] Elena
-Hi, it’s Elena. I spoke to Jordan earlier, and now I have two invoices.
-
-[01:34] Elena
+[00:46] Elena
 Which one am I supposed to pay?
 
-[01:37] Narrator
-Priya opens Elena’s history and finds Jordan’s call from earlier that afternoon.
+[00:49] Narrator
+Priya opens Jordan’s call and scrolls down to his note.
 
-[01:43] Narrator
-The note gives her both amounts and the number of the corrected invoice.
-
-[01:49] Priya
-Let me check what Jordan sent you. One moment.
-
-[01:53] Priya
-Here it is. He sent the corrected invoice this afternoon.
-
-[01:56] Priya
+[00:54] Priya
 Look for the one ending in four eight. The total should be sixty dollars.
 
-[02:01] Elena
-I see it. So I can ignore the eighty-dollar one?
+[00:59] Elena
+Perfect. That clears it up.
 
-[02:04] Priya
-That’s right. Just pay the sixty-dollar invoice.
+[01:02] Narrator
+Priya records the answer and closes the call.
 
-[02:07] Elena
-Perfect. That clears it up. Thanks, Priya.
+[01:07] Narrator
+Back on the dashboard, all three calls are complete. The queue is clear.
 
-[02:11] Priya
-You’re very welcome.
-
-[02:13] Narrator
-Priya adds her own note and closes the call.
-
-[02:22] Narrator
-The dashboard now shows three completed calls and an empty queue.
-
-[02:28] Narrator
+[01:12] Narrator
 Pick up where your team left off with CallFlow.

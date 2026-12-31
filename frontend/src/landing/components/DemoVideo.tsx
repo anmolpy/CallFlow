@@ -1,6 +1,6 @@
 import { useState, type RefObject } from 'react';
 
-const videoUrl = '/callflow-tour-v2.mp4';
+const videoUrl = '/callflow-tour-75.mp4';
 
 export function DemoVideo({ video }: { video: RefObject<HTMLVideoElement> }) {
   const [failed, setFailed] = useState(false);
@@ -9,7 +9,7 @@ export function DemoVideo({ video }: { video: RefObject<HTMLVideoElement> }) {
     <section id="walkthrough" aria-labelledby="walkthrough-title" className="bg-[#f3f6ff]">
       <div className="site-width max-w-[1040px] py-16 lg:py-24">
         <div className="mb-9 text-center">
-          <p className="mb-4 text-sm font-semibold text-brand-700">Video walkthrough · 2 min 33 sec</p>
+          <p className="mb-4 text-sm font-semibold text-brand-700">Video walkthrough · 1 min 15 sec</p>
           <h2 id="walkthrough-title" className="site-heading">When a customer calls back</h2>
           <p className="mx-auto mt-4 max-w-xl text-pretty text-lg leading-relaxed text-slate-600">
             See how Priya uses Jordan’s call notes to answer Elena’s question without asking her to start over.
