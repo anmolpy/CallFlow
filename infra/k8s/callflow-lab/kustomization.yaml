@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: callflow-lab
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres-statefulset.yaml
+  - backend-deployment.yaml
+  - backend-hpa.yaml
+  - frontend-deployment.yaml
+  - network-policy.yaml
+
+# Pin immutable image tags here during GitOps updates/rollbacks:
+images:
+  - name: ghcr.io/anmolpy/callflow-backend
+    newTag: lab-latest
+  - name: ghcr.io/anmolpy/callflow-frontend
+    newTag: lab-latest

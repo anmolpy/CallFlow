@@ -1,0 +1,168 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: monitoring
+data:
+  datasource.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus.monitoring.svc.cluster.local:9090
+        isDefault: true
+        editable: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards-provider
+  namespace: monitoring
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: callflow
+        orgId: 1
+        folder: CallFlow Lab
+        type: file
+        disableDeletion: false
+        options:
+          path: /var/lib/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-callflow
+  namespace: monitoring
+data:
+  callflow-overview.json: |
+    {
+      "title": "CallFlow Lab Overview",
+      "uid": "callflow-lab-overview",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "10s",
+      "time": { "from": "now-30m", "to": "now" },
+      "panels": [
+        {
+          "id": 1, "type": "stat", "title": "Backend Pods Up",
+          "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+          "targets": [{ "expr": "count(up{job=\"callflow-backend\"} == 1)" }]
+        },
+        {
+          "id": 2, "type": "timeseries", "title": "HTTP Request Rate (req/s)",
+          "gridPos": { "h": 8, "w": 9, "x": 6, "y": 0 },
+          "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count{application=\"callflow-backend\"}[1m])) by (pod)", "legendFormat": "{{pod}}" }]
+        },
+        {
+          "id": 3, "type": "timeseries", "title": "HTTP Error Rate (5xx req/s)",
+          "gridPos": { "h": 8, "w": 9, "x": 15, "y": 0 },
+          "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count{application=\"callflow-backend\",status=~\"5..\"}[1m])) by (status)", "legendFormat": "HTTP {{status}}" }]
+        },
+        {
+          "id": 4, "type": "timeseries", "title": "Latency p50 / p95 / p99 (s)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+          "targets": [
+            { "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"callflow-backend\"}[1m])) by (le))", "legendFormat": "p50" },
+            { "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"callflow-backend\"}[1m])) by (le))", "legendFormat": "p95" },
+            { "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"callflow-backend\"}[1m])) by (le))", "legendFormat": "p99" }
+          ]
+        },
+        {
+          "id": 5, "type": "timeseries", "title": "HikariCP Pool Connections",
+          "gridPos": { "h": 8, "w": 6, "x": 12, "y": 8 },
+          "targets": [
+            { "expr": "sum(hikaricp_connections_active{application=\"callflow-backend\"}) by (pod)", "legendFormat": "active {{pod}}" },
+            { "expr": "sum(hikaricp_connections_pending{application=\"callflow-backend\"}) by (pod)", "legendFormat": "pending {{pod}}" },
+            { "expr": "sum(hikaricp_connections_max{application=\"callflow-backend\"}) by (pod)", "legendFormat": "max {{pod}}" }
+          ]
+        },
+        {
+          "id": 6, "type": "timeseries", "title": "PostgreSQL Active Backends",
+          "gridPos": { "h": 8, "w": 6, "x": 18, "y": 8 },
+          "targets": [
+            { "expr": "sum(pg_stat_activity_count) by (state)", "legendFormat": "{{state}}" }
+          ]
+        },
+        {
+          "id": 7, "type": "timeseries", "title": "JVM Heap Memory Used (bytes)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+          "targets": [
+            { "expr": "sum(jvm_memory_used_bytes{application=\"callflow-backend\",area=\"heap\"}) by (pod)", "legendFormat": "{{pod}}" }
+          ]
+        },
+        {
+          "id": 8, "type": "timeseries", "title": "Process CPU Usage",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+          "targets": [
+            { "expr": "process_cpu_usage{application=\"callflow-backend\"}", "legendFormat": "{{pod}}" }
+          ]
+        }
+      ]
+    }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app: grafana
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+---
+# Requires secret `grafana-admin-secret` with keys `GF_SECURITY_ADMIN_USER`
+# and `GF_SECURITY_ADMIN_PASSWORD` created by infra/scripts/create-lab-secrets.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.2.2
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: grafana-admin-secret
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 384Mi
+          volumeMounts:
+            - name: datasources
+              mountPath: /etc/grafana/provisioning/datasources
+            - name: dashboards-provider
+              mountPath: /etc/grafana/provisioning/dashboards
+            - name: dashboard-callflow
+              mountPath: /var/lib/grafana/dashboards
+      volumes:
+        - name: datasources
+          configMap:
+            name: grafana-datasources
+        - name: dashboards-provider
+          configMap:
+            name: grafana-dashboards-provider
+        - name: dashboard-callflow
+          configMap:
+            name: grafana-dashboard-callflow
